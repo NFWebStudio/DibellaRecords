@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiBella Records</title>
+    <link rel="icon" type="image/png" href="Logo3.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --neon-red: #ff0000; --dark-bg: #0a0a0a; }
+        body { background-color: var(--dark-bg); color: white; font-family: 'Inter', sans-serif; scroll-behavior: smooth; overflow-x: hidden; }
+        .serif-title { font-family: 'Cormorant Garamond', serif; }
+        .neon-text { text-shadow: 0 0 15px rgba(255, 0, 0, 0.7); }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        
+        /* Animaciones */
+        #cartSidebar, #menuOverlay { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        #cartSidebar { transform: translateX(100%); }
+        #cartSidebar.active { transform: translateX(0); }
+        #menuOverlay { transform: translateY(-100%); }
+        #menuOverlay.active { transform: translateY(0); }
+        #productModal.active { display: flex; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <nav class="fixed w-full z-50 p-4 md:p-6 flex justify-between items-center transition-all duration-500" id="navbar">
+        <img src="Logo3.png" alt="Logo" class="h-10 md:h-14">
+        
+        <div class="flex items-center gap-3 md:gap-6">
+            <button onclick="toggleAuth()" class="text-[10px] md:text-sm font-bold tracking-widest border border-red-600/50 px-3 py-1 rounded hover:bg-red-600 transition uppercase">𝐋𝐨𝐠𝐢𝐧</button>
+            <button class="relative p-2" onclick="toggleCart()">
+                <i data-lucide="shopping-cart"></i>
+                <span id="cartCount" class="absolute -top-1 -right-1 bg-red-600 text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center shadow-[0_0_10px_#f00]">0</span>
+            </button>
+            <button class="p-2 group" onclick="toggleMenu()">
+                <div class="w-6 md:w-8 h-0.5 bg-white mb-1.5 group-hover:bg-red-600 transition"></div>
+                <div class="w-4 md:w-5 h-0.5 bg-white ml-auto group-hover:bg-red-600 transition"></div>
+            </button>
+        </div>
+    </nav>
+
+    <div id="menuOverlay" class="fixed inset-0 bg-black z-[60] flex flex-col items-center justify-center gap-8 text-2xl md:text-5xl serif-title italic">
+        <button onclick="toggleMenu()" class="absolute top-6 right-6 text-base font-sans font-light">𝐂𝐄𝐑𝐑𝐀𝐑 ✕</button>
+        <a href="#trabajos" onclick="toggleMenu()" class="hover:text-red-600 transition">TRABAJOS</a>
+        <a href="#catalogo" onclick="toggleMenu()" class="hover:text-red-600 transition">CATÁLOGO</a>
+        <a href="#nosotros" onclick="toggleMenu()" class="hover:text-red-600 transition">SOBRE NOSOTROS</a>
+        <a href="#metodo" onclick="toggleMenu()" class="hover:text-red-600 transition">COMO TRABAJAMOS</a>
+        <a href="#contacto" onclick="toggleMenu()" class="hover:text-red-600 transition">CONTACTO</a>
+    </div>
+
+    <div id="productModal" class="fixed inset-0 z-[110] hidden items-center justify-center p-4 bg-black/95 backdrop-blur-md">
+        <div class="glass w-full max-w-2xl rounded-3xl overflow-hidden flex flex-col md:flex-row relative">
+            <button onclick="closeProduct()" class="absolute top-4 right-4 z-10 bg-black/50 p-2 rounded-full">✕</button>
+            <div class="w-full md:w-1/2 bg-zinc-900 p-8 flex items-center justify-center">
+                <img id="modalImg" src="" class="w-full h-auto object-contain">
+            </div>
+            <div class="w-full md:w-1/2 p-8 flex flex-col justify-center">
+                <h2 id="modalTitle" class="text-3xl font-black serif-title italic mb-2"></h2>
+                <p id="modalPrice" class="text-2xl text-red-600 font-bold mb-4"></p>
+                <p id="modalDesc" class="text-gray-400 text-sm mb-6"></p>
+                <button id="modalAddBtn" class="w-full bg-red-600 py-4 font-black tracking-widest hover:bg-red-700 transition uppercase">Agregar al carrito</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="authModal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-xl">
+    <div class="glass w-full max-w-md p-8 rounded-2xl relative text-center">
+        <button onclick="toggleAuth()" class="absolute top-4 right-4 text-gray-500">✕</button>
+        
+        <div id="authContent">
+            <h2 class="text-3xl serif-title italic mb-6">DIBELLA RECORDS</h2>
+            <form class="space-y-4" id="authForm">
+                <input type="email" id="authEmail" placeholder="Email" required class="w-full bg-white/5 border border-white/10 p-3 rounded focus:border-red-600 outline-none">
+                <input type="password" id="authPass" placeholder="Contraseña" required class="w-full bg-white/5 border border-white/10 p-3 rounded focus:border-red-600 outline-none">
+                <button type="submit" class="w-full bg-white text-black py-3 font-bold hover:bg-red-600 hover:text-white transition uppercase">Entrar / Registrarse</button>
+            </form>
+        </div>
+
+        <div id="profileContent" class="hidden text-left">
+            <h2 class="text-2xl font-black italic mb-4 border-l-4 border-red-600 pl-3">MI PERFIL</h2>
+            <p class="text-gray-400 text-sm mb-2">Email de cuenta:</p>
+            <p id="userEmailDisplay" class="font-bold mb-6 text-white"></p>
+            
+            <div class="bg-white/5 p-4 rounded-lg mb-6 text-xs italic text-gray-500">
+                Tus proyectos contratados aparecerán aquí una vez procesados.
+            </div>
+
+            <button onclick="handleLogout()" class="w-full border border-red-600/50 py-3 text-red-600 font-bold hover:bg-red-600 hover:text-white transition uppercase text-xs">Cerrar Sesión</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    // 1. Importaciones necesarias (Añadido auth y funciones de login)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { 
+        getAuth, 
+        createUserWithEmailAndPassword, 
+        signInWithEmailAndPassword, 
+        onAuthStateChanged, 
+        signOut 
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCX_tqaEyfX56JyQoCks8AWztRk-PlZzhc",
+        authDomain: "dibella-records.firebaseapp.com",
+        projectId: "dibella-records",
+        storageBucket: "dibella-records.firebasestorage.app",
+        messagingSenderId: "44403083226",
+        appId: "1:44403083226:web:0f5814cc5795a4d05d22e3",
+        measurementId: "G-MS7FKJPPWF"
+    };
+
+    // 2. Inicializar Firebase y Auth
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // 3. Lógica de Registro/Login
+    const authForm = document.getElementById('authForm');
+    authForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('authEmail').value;
+        const pass = document.getElementById('authPass').value;
+
+        try {
+            // Intentar iniciar sesión
+            await signInWithEmailAndPassword(auth, email, pass);
+            alert("Sesión iniciada correctamente.");
+        } catch (error) {
+            // Si el usuario no existe, crearlo automáticamente (Registro)
+            if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+                try {
+                    await createUserWithEmailAndPassword(auth, email, pass);
+                    alert("¡Bienvenido a DiBella Records! Registro exitoso.");
+                } catch (regError) {
+                    alert("Error al registrar: " + regError.message);
+                }
+            } else {
+                alert("Error: " + error.message);
+            }
+        }
+        toggleAuth(); // Cerrar el modal
+    };
+
+    // 4. Observar estado del usuario (Cambia el botón de Login por Mi Perfil)
+    onAuthStateChanged(auth, (user) => {
+        const authBtn = document.querySelector('button[onclick="toggleAuth()"]');
+        if (user) {
+            authBtn.innerText = "𝐌𝐢 𝐏𝐞𝐫𝐟𝐢𝐥";
+            document.getElementById('authContent').classList.add('hidden');
+            document.getElementById('profileContent').classList.remove('hidden');
+            document.getElementById('userEmailDisplay').innerText = user.email;
+        } else {
+            authBtn.innerText = "𝐋𝐨𝐠𝐢𝐧";
+            document.getElementById('authContent').classList.remove('hidden');
+            document.getElementById('profileContent').classList.add('hidden');
+        }
+    });
+
+    // 5. Hacer el Logout accesible desde el HTML
+    window.handleLogout = async () => {
+        try {
+            await signOut(auth);
+            alert("Sesión cerrada.");
+        } catch (error) {
+            console.error("Error al cerrar sesión", error);
+        }
+    };
+</script>
+
+    <div id="cartSidebar" class="fixed right-0 top-0 h-full w-full md:w-[400px] bg-[#0d0d0d] z-[80] border-l border-white/5 p-8 flex flex-col">
+        <div class="flex justify-between items-center mb-10">
+            <h2 class="text-xl font-bold italic">TU CARRITO</h2>
+            <button onclick="toggleCart()"><i data-lucide="x"></i></button>
+        </div>
+        <div id="cartItems" class="flex-grow overflow-y-auto space-y-4 text-center text-gray-500 italic">El carrito está vacío.</div>
+        <div class="border-t border-white/10 pt-6 mt-6">
+            <div class="flex justify-between text-lg font-bold mb-6"><span>TOTAL</span><span id="cartTotal">$0.00</span></div>
+            <button class="w-full bg-red-600 py-4 font-black tracking-widest hover:bg-white hover:text-black transition uppercase">Checkout</button>
+        </div>
+    </div>
+
+    <header class="relative h-screen flex items-center justify-center overflow-hidden">
+        <video autoplay muted loop playsinline class="absolute min-w-full min-h-full opacity-30 object-cover">
+            <source src="Consola.mp4" type="video/mp4">
+        </video>
+        <div class="relative z-10 text-center px-6">
+            <h1 class="text-5xl md:text-9xl font-black serif-title italic">DIBELLA RECORDS</h1>
+            <p class="text-sm md:text-2xl tracking-[0.4em] mt-4 neon-text font-light">+10.000 TRABAJOS</p>
+        </div>
+    </header>
+
+    <section id="trabajos" class="py-24 px-6 max-w-7xl mx-auto">
+    <h2 class="text-4xl font-black italic mb-12 border-l-4 border-red-600 pl-4">TRABAJOS</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="glass p-6 rounded-2xl flex items-center gap-6 group hover:border-red-600 transition">
+            <img src="Logorojo.png" class="w-20 h-20 bg-zinc-900 rounded-lg p-2">
+            <div class="flex-grow">
+                <h4 class="font-bold">Indie Pop</h4>
+                <p class="text-xs text-red-500">by. DiBella Records</p>
+                <div class="mt-4 flex items-center gap-3">
+                    <audio id="track1" src="Audio1.mpeg"></audio>
+
+                    <button onclick="togglePlay('track1', this)" class="bg-red-600 p-2 rounded-full">
+                        <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+                    </button>
+                    
+                    <div class="h-1 flex-grow bg-white/10 rounded-full overflow-hidden">
+                        <div id="progress-track1" class="h-full bg-red-600 w-0"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <div class="glass p-6 rounded-2xl flex items-center gap-6 group hover:border-red-600 transition">
+            <img src="Logorojo.png" class="w-20 h-20 bg-zinc-900 rounded-lg p-2">
+            <div class="flex-grow">
+                <h4 class="font-bold">Country Pop</h4> <p class="text-xs text-red-500">by. DiBella Records</p> <div class="mt-4 flex items-center gap-3">
+                    <audio id="track2" src="Audio2.mpeg"></audio>
+
+                    <button onclick="togglePlay('track2', this)" class="bg-red-600 p-2 rounded-full">
+                        <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+                    </button>
+                    
+                    <div class="h-1 flex-grow bg-white/10 rounded-full overflow-hidden">
+                        <div id="progress-track2" class="h-full bg-red-600 w-0"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+<div class="glass p-6 rounded-2xl flex items-center gap-6 group hover:border-red-600 transition">
+            <img src="Logorojo.png" class="w-20 h-20 bg-zinc-900 rounded-lg p-2">
+            <div class="flex-grow">
+                <h4 class="font-bold">Indie Pop</h4> <p class="text-xs text-red-500">by. DiBella Records</p> <div class="mt-4 flex items-center gap-3">
+                    <audio id="track3" src="Audio3.mpeg"></audio>
+
+                    <button onclick="togglePlay('track3', this)" class="bg-red-600 p-2 rounded-full">
+                        <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+                    </button>
+                    
+                    <div class="h-1 flex-grow bg-white/10 rounded-full overflow-hidden">
+                        <div id="progress-track3" class="h-full bg-red-600 w-0"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+   <div class="glass p-6 rounded-2xl flex items-center gap-6 group hover:border-red-600 transition">
+            <img src="Logorojo.png" class="w-20 h-20 bg-zinc-900 rounded-lg p-2">
+            <div class="flex-grow">
+                <h4 class="font-bold">Trap</h4> <p class="text-xs text-red-500">by. DiBella Records</p> <div class="mt-4 flex items-center gap-3">
+                    <audio id="track4" src="Audio4.mpeg"></audio>
+
+                    <button onclick="togglePlay('track4', this)" class="bg-red-600 p-2 rounded-full">
+                        <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+                    </button>
+                    
+                    <div class="h-1 flex-grow bg-white/10 rounded-full overflow-hidden">
+                        <div id="progress-track4" class="h-full bg-red-600 w-0"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+    <section id="catalogo" class="py-24 bg-[#050505] px-6 text-center">
+        <h2 class="text-4xl font-black italic mb-16">CATÁLOGO</h2>
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div class="group cursor-pointer" onclick="openProduct('MIX + MASTER EXPRESS', 120000, 'Licencia total de uso comercial. Archivos WAV incluidos.', 'Logoblanco.png')">
+                <div class="aspect-square bg-zinc-900 rounded-3xl mb-4 flex items-center justify-center p-10 overflow-hidden">
+                    <img src="Logorojo.png" class="group-hover:scale-110 transition duration-500">
+                </div>
+                <h4 class="font-bold italic text-lg">𝐌𝐈𝐗 + 𝐌𝐀𝐒𝐓𝐄𝐑 𝐄𝐗𝐏𝐑𝐄𝐒𝐒 (24𝐡)</h4>
+                <p class="text-red-600 font-bold">$120.000</p>
+            </div>
+            <div class="group cursor-pointer" onclick="openProduct('MIX + MASTER PROFESIONAL', 70000, 'Licencia total de uso comercial. Archivos WAV incluidos.', 'Logoblanco.png')">
+                <div class="aspect-square bg-zinc-900 rounded-3xl mb-4 flex items-center justify-center p-10 overflow-hidden">
+                    <img src="Logorojo.png" class="group-hover:scale-110 transition duration-500">
+                </div>
+                <h4 class="font-bold italic text-lg">𝐌𝐈𝐗 + 𝐌𝐀𝐒𝐓𝐄𝐑 𝐏𝐑𝐎𝐅𝐄𝐒𝐈𝐎𝐍𝐀𝐋 (𝐡𝐚𝐬𝐭𝐚 15 𝐬𝐭𝐞𝐦𝐬)</h4>
+                <p class="text-red-600 font-bold">$70.000</p>
+            </div>
+            <div class="group cursor-pointer" onclick="openProduct('MEZCLA & MASTER (4 CANCIONES)', 300000, 'Licencia total de uso comercial. Archivos WAV incluidos.', 'Logoblanco.png')">
+                <div class="aspect-square bg-zinc-900 rounded-3xl mb-4 flex items-center justify-center p-10 overflow-hidden">
+                    <img src="Logorojo.png" class="group-hover:scale-110 transition duration-500">
+                </div>
+                <h4 class="font-bold italic text-lg">𝐄𝐏 – 𝐌𝐞𝐳𝐜𝐥𝐚 & 𝐌𝐚𝐬𝐭𝐞𝐫 (4 𝐜𝐚𝐧𝐜𝐢𝐨𝐧𝐞𝐬)</h4>
+                <p class="text-red-600 font-bold">$300.000</p>
+            </div>
+            <div class="group cursor-pointer" onclick="openProduct('MEZCLA & MASTER (5 CANCIONES)', 360000, 'Licencia total de uso comercial. Archivos WAV incluidos.', 'Logoblanco.png')">
+                <div class="aspect-square bg-zinc-900 rounded-3xl mb-4 flex items-center justify-center p-10 overflow-hidden">
+                    <img src="Logorojo.png" class="group-hover:scale-110 transition duration-500">
+                </div>
+                <h4 class="font-bold italic text-lg">𝐄𝐏 – 𝐌𝐞𝐳𝐜𝐥𝐚 & 𝐌𝐚𝐬𝐭𝐞𝐫 (5 𝐜𝐚𝐧𝐜𝐢𝐨𝐧𝐞𝐬)</h4>
+                <p class="text-red-600 font-bold">$360.000</p>
+            </div>
+            <div class="group cursor-pointer" onclick="openProduct('MASTERING ONLY', 45000, 'Licencia total de uso comercial. Archivos WAV incluidos.', 'Logoblanco.png')">
+                <div class="aspect-square bg-zinc-900 rounded-3xl mb-4 flex items-center justify-center p-10 overflow-hidden">
+                    <img src="Logorojo.png" class="group-hover:scale-110 transition duration-500">
+                </div>
+                <h4 class="font-bold italic text-lg">𝐌𝐚𝐬𝐭𝐞𝐫𝐢𝐧𝐠 𝐎𝐧𝐥𝐲</h4>
+                <p class="text-red-600 font-bold">$45.000</p>
+            </div>
+            </div>
+    </section>
+
+    <section id="nosotros" class="py-32 px-6 relative overflow-hidden bg-black">
+        <h2 class="text-7xl md:text-[12rem] font-black serif-title italic opacity-5 absolute top-20 left-1/2 -translate-x-1/2 pointer-events-none tracking-tighter">
+            DIBELLA
+        </h2>
+
+        <div class="max-w-4xl mx-auto relative z-10">
+            <div class="text-center mb-16">
+                <span class="text-red-600 font-bold tracking-[0.5em] uppercase text-sm">Nuestra Historia</span>
+                <h3 class="text-4xl md:text-5xl font-bold italic serif-title mt-4">RECORDS</h3>
+            </div>
+
+            <div class="space-y-8 text-gray-300 leading-relaxed text-base md:text-lg font-light">
+                <p class="border-l-2 border-red-600 pl-6 py-2">
+                    <strong class="text-white">Di Bella Records</strong> es una compañía internacional de producción musical, operando mediante una infraestructura digital distribuida que permite coordinar, procesar y entregar proyectos desde múltiples regiones del mundo.
+                </p>
+
+                <p>
+                    Nuestra red integra equipos técnicos, ingenieros y especialistas en mezcla y masterización ubicados en <span class="text-white">Latinoamérica, Estados Unidos y Europa</span>, conectados a través de un ecosistema propio que garantiza consistencia sonora, tiempos de entrega acelerados y una capacidad de operación continua las 24 horas.
+                </p>
+
+                <p>
+                    A lo largo de los años, Di Bella Records evolucionó de un servicio profesional a convertirse en una <span class="text-red-500">cadena global de producción sonora</span>, gestionando miles de mezclas y masterizaciones para artistas, sellos independientes, distribuidoras y creadores de contenido internacionales.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-12">
+                    <div class="glass p-6 rounded-xl">
+                        <p class="text-sm">Gracias a nuestro modelo 100% digital, podemos manejar altos volúmenes de trabajo en simultáneo, asignando proyectos a equipos especializados en distintas zonas horarias, logrando una operación ágil y escalable.</p>
+                    </div>
+                    <div class="glass p-6 rounded-xl">
+                        <p class="text-sm">Hoy, nos posicionamos como una de las plataformas de audio profesional más versátiles de la industria hispanohablante, expandiendo nuestra presencia en nuevos mercados globales.</p>
+                    </div>
+                </div>
+
+                <p class="text-center italic text-white text-xl md:text-2xl serif-title py-8">
+                    "Ofrecer un sonido competitivo a nivel mundial y una experiencia profesional diseñada para un mercado en constante crecimiento."
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="metodo" class="py-24 bg-zinc-950 px-6">
+    <h2 class="text-3xl font-black italic mb-16 text-center uppercase tracking-tighter">Cómo Trabajamos</h2>
+    
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-y-12 gap-x-8 text-center">
+        
+        <div class="lg:col-span-3 group">
+            <div class="text-5xl font-black text-red-600 mb-4 opacity-50 group-hover:opacity-100 transition-opacity italic">01</div>
+            <h4 class="font-bold mb-3 text-xl uppercase italic">Selección y contratación</h4>
+            <p class="text-sm text-gray-400 leading-relaxed px-4">Elegís el servicio que mejor se adapte a tu proyecto y realizás el pago de forma segura a través de nuestra web.</p>
+        </div>
+
+        <div class="lg:col-span-3 group">
+            <div class="text-5xl font-black text-red-600 mb-4 opacity-50 group-hover:opacity-100 transition-opacity italic">02</div>
+            <h4 class="font-bold mb-3 text-xl uppercase italic">Comunicación directa</h4>
+            <p class="text-sm text-gray-400 leading-relaxed px-4">Toda la comunicación se realiza vía email a <span class="text-white">info@dibellarecords.com</span> para coordinar material, referencias y especificaciones.</p>
+        </div>
+
+        <div class="lg:col-span-2 group">
+            <div class="text-5xl font-black text-red-600 mb-4 opacity-30 group-hover:opacity-100 transition-opacity italic text-4xl">03</div>
+            <h4 class="font-bold mb-3 text-lg uppercase italic">Producción</h4>
+            <p class="text-xs text-gray-500 leading-relaxed px-2">Trabajamos la mezcla y el mastering siguiendo estándares profesionales y respetando tu identidad sonora.</p>
+        </div>
+
+        <div class="lg:col-span-2 group">
+            <div class="text-5xl font-black text-red-600 mb-4 opacity-30 group-hover:opacity-100 transition-opacity italic text-4xl">04</div>
+            <h4 class="font-bold mb-3 text-lg uppercase italic">Revisiones</h4>
+            <p class="text-xs text-gray-500 leading-relaxed px-2">Recibís una versión para evaluación. La cantidad de ajustes dependen de la modalidad del servicio contratado.</p>
+        </div>
+
+        <div class="lg:col-span-2 group">
+            <div class="text-5xl font-black text-red-600 mb-4 opacity-30 group-hover:opacity-100 transition-opacity italic text-4xl">05</div>
+            <h4 class="font-bold mb-3 text-lg uppercase italic">Entrega final</h4>
+            <p class="text-xs text-gray-500 leading-relaxed px-2">Entregamos el audio final optimizado y listo para distribución digital dentro de los plazos correspondientes.</p>
+        </div>
+
+    </div>
+</section>
+
+    <footer id="contacto" class="py-20 px-6 border-t border-white/5 text-center">
+        <div class="flex justify-center gap-8 mb-8">
+            <a href="https://www.instagram.com/dibellarecords/" class="hover:text-red-600">Instagram</a>
+            <a href="https://wa.me/5492212028601" class="hover:text-red-600">WhatsApp</a>
+            <a href="info@dibellarecords.com" class="hover:text-red-600">Email</a>
+        </div>
+        <img src="Logo2.png" class="h-10 mx-auto opacity-40">
+    </footer>
+
+    <script>
+        lucide.createIcons();
+        let cart = [];
+
+        function toggleMenu() { document.getElementById('menuOverlay').classList.toggle('active'); }
+        function toggleCart() { document.getElementById('cartSidebar').classList.toggle('active'); }
+        function toggleAuth() { document.getElementById('authModal').classList.toggle('hidden'); }
+
+        function openProduct(name, price, desc, img) {
+            document.getElementById('modalTitle').innerText = name;
+            document.getElementById('modalPrice').innerText = '$' + price;
+            document.getElementById('modalDesc').innerText = desc;
+            document.getElementById('modalImg').src = img;
+            document.getElementById('modalAddBtn').onclick = () => { addToCart(name, price, img); closeProduct(); };
+            document.getElementById('productModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProduct() {
+            document.getElementById('productModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function addToCart(name, price, img) {
+            cart.push({name, price, img});
+            updateCart();
+            toggleCart();
+        }
+
+        function updateCart() {
+            const container = document.getElementById('cartItems');
+            container.innerHTML = cart.map((item, i) => `<div class="flex items-center gap-4 bg-white/5 p-3 rounded-lg text-left"><img src="${item.img}" class="w-12"><div class="flex-grow text-xs font-bold">${item.name}<br><span class="text-red-600">$${item.price}</span></div><button onclick="cart.splice(${i},1);updateCart();" class="text-gray-600">✕</button></div>`).join('');
+            document.getElementById('cartTotal').innerText = `$${cart.reduce((s,i)=>s+i.price,0)}`;
+            document.getElementById('cartCount').innerText = cart.length;
+        }
+
+        function togglePlay(id, btn) {
+    const audio = document.getElementById(id);
+    const progress = document.getElementById('progress-' + id);
+    
+    if (audio.paused) {
+        audio.play();
+        btn.innerHTML = '<i data-lucide="pause" class="w-4 h-4 fill-white"></i>';
+    } else {
+        audio.pause();
+        btn.innerHTML = '<i data-lucide="play" class="w-4 h-4 fill-white"></i>';
+    }
+    lucide.createIcons(); // Recarga el icono de play/pause
+
+    // Actualizar la barra de progreso mientras suena
+    audio.ontimeupdate = () => {
+        const percentage = (audio.currentTime / audio.duration) * 100;
+        progress.style.width = percentage + '%';
+    };
+}
+
+        window.addEventListener('scroll', () => {
+            document.getElementById('navbar').classList.toggle('bg-black/90', window.scrollY > 50);
+            document.getElementById('navbar').classList.toggle('backdrop-blur-md', window.scrollY > 50);
+        });
+    </script>
+</body>
+</html>
